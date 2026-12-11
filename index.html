@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Интерактивный прототип двух рекламных размещений во Входящих приложения Почты Mail для iOS.">
+  <title>Почта Mail · iOS · Рекламный прототип</title>
+  <style>
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #17243b;
+  background: #f5f7fb;
+  font-synthesis: none;
+  color-scheme: light;
+  --blue: #0866e6;
+  --blue-dark: #0756c3;
+  --ink: #17243b;
+  --muted: #596980;
+  --line: #e4e9f2;
+  --paper: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
+button { border: 0; background: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible,
+select:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+a { color: var(--blue-dark); }
+
+.icon {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  flex: none;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(295px, 342px) minmax(0, 1fr);
+  align-items: start;
+  gap: 42px;
+  max-width: 1190px;
+  margin: 0 auto;
+  padding: 28px 30px;
+}
+
+.lab { padding-top: 12px; }
+.lab-header { display: flex; align-items: center; gap: 13px; margin: 0 0 23px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #2589ff, #0864e6);
+  color: white;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 650;
+  box-shadow: 0 4px 10px #0f62d426;
+}
+.brand-text { min-width: 0; }
+.brand-text h1 { margin: 0; font-size: 24px; letter-spacing: -.6px; line-height: 1.15; }
+.brand-text h1 span {
+  display: inline-block;
+  vertical-align: 3px;
+  margin-left: 4px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: #355a91;
+  background: #e5eefc;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.brand-text p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.settings-toggle { display: none; }
+
+.controls {
+  padding: 17px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 5px 22px #19396407;
+}
+.variants {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #edf1f7;
+}
+.variants button {
+  min-height: 38px;
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.variants button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue-dark);
+  box-shadow: 0 1px 5px #172c4e15;
+}
+.scenario-controls > label {
+  display: block;
+  margin: 21px 0 8px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.select-wrap { position: relative; }
+.select-wrap select {
+  appearance: none;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 32px 10px 11px;
+  border: 1px solid #d6dfed;
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.select-wrap > span {
+  position: absolute;
+  inset: 0 10px 0 auto;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--muted);
+}
+.select-wrap .icon { width: 16px; height: 16px; }
+.description { min-height: 3em; margin: 13px 0 18px; font-size: 14px; line-height: 1.55; color: #384b68; }
+
+.placement-plan { padding: 14px 0; border-top: 1px solid var(--line); }
+.placement-plan h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.placement-plan h2 span {
+  background: #eef2f8;
+  border-radius: 8px;
+  min-width: 24px;
+  padding: 3px 6px;
+  color: #465e80;
+  text-align: center;
+  font-size: 11px;
+}
+#placements { display: grid; gap: 6px; }
+.placement {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 8px;
+  text-align: left;
+  background: #f3f6fb;
+  border-radius: 9px;
+}
+.placement:hover { background: #eaf1fd; }
+.placement .placement-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  color: #2a62ad;
+  background: #e3edfd;
+  border-radius: 8px;
+}
+.placement .icon { width: 16px; height: 16px; }
+.placement > .icon:last-child { color: #607797; }
+.placement b, .placement small { display: block; }
+.placement b { font-size: 13px; line-height: 1.3; font-weight: 650; }
+.placement small { margin-top: 1px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+
+.primary-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 43px;
+  width: 100%;
+  border-radius: 10px;
+  padding: 9px 13px;
+  color: white;
+  background: var(--blue);
+  font-size: 14px;
+  font-weight: 650;
+}
+.primary-button:hover { background: var(--blue-dark); }
+.primary-button .icon { width: 16px; height: 16px; }
+.reset-button {
+  display: block;
+  min-height: 40px;
+  width: 100%;
+  margin-top: 3px;
+  border-radius: 8px;
+  color: var(--blue-dark);
+  font-size: 13px;
+}
+.reset-button:hover { background: #f1f6ff; }
+.demo-status { margin: 4px 0 12px; color: #355a91; font-size: 12px; line-height: 1.4; }
+.demo-status:empty { margin: 0; }
+.measurement { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.measurement summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  border-radius: 4px;
+  cursor: pointer;
+  list-style: none;
+  color: #324663;
+  font-size: 13px;
+  font-weight: 650;
+}
+.measurement summary::-webkit-details-marker { display: none; }
+.measurement summary .icon { height: 15px; width: 15px; }
+.measurement[open] summary .icon { transform: rotate(180deg); }
+.measurement p { font-size: 12px; line-height: 1.55; margin: 6px 0 12px; color: var(--muted); }
+.footnote { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.footnote a { text-underline-offset: 2px; white-space: nowrap; }
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #dfe7f6;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 42% 23%, #fbfdff 2%, #edf3fd 48%, #e1eaf9 100%);
+}
+.phone {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: min(406px, 100%);
+  height: clamp(600px, calc(100dvh - 106px), 804px);
+  min-width: 0;
+  border: 6px solid #152238;
+  border-radius: 46px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 19px 52px #172d562b, 0 2px 6px #172d5626;
+  isolation: isolate;
+}
+.status-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 0 42px;
+  align-items: center;
+  padding: 4px 22px 0;
+  color: #101725;
+}
+.status-bar time { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.island {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: #101725;
+}
+.status-icons { display: flex; align-items: center; justify-self: end; gap: 4px; }
+.status-icons .icon { width: 16px; height: 16px; }
+.status-icons > span:last-child .icon { width: 22px; }
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 52px;
+  min-width: 0;
+  gap: 3px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--line);
+}
+.app-bar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 6px;
+  overflow: hidden;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.35px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  min-width: 38px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--blue-dark);
+}
+.icon-button:hover, .icon-button[aria-pressed="true"] { background: #eaf2ff; }
+.icon-button .icon { width: 20px; height: 20px; }
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 0 6px 0 0;
+  padding: 1px 10px;
+  min-width: 0;
+  border-radius: 9px;
+  background: #f0f3f8;
+  color: var(--muted);
+}
+.search-box .icon { width: 17px; height: 17px; }
+.search-box input { width: 100%; min-width: 0; height: 36px; border: 0; background: none; color: var(--ink); font-size: 16px; }
+.filter-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 15px;
+  background: #edf4ff;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.filter-info button { padding: 5px 0 5px 6px; color: var(--blue-dark); }
+.mail-scroll { flex: 1; position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mail-scroll:focus-visible { outline-offset: -2px; }
+
+.message-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 66px;
+  padding: 7px 14px;
+  text-align: left;
+  background: white;
+}
+.message-row::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  left: 62px;
+  height: 1px;
+  background: #edf0f5;
+}
+.message-row:hover { background: #f5f8fe; }
+.message-row:focus-visible { z-index: 1; outline-offset: -2px; }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 650;
+  color: #3e6198;
+  background: #dce9fc;
+}
+.avatar.peach { color: #8a511f; background: #fbe9d8; }
+.avatar.mint { color: #266e64; background: #ddf1ec; }
+.avatar.violet { color: #67529b; background: #ece5fb; }
+.avatar.slate { color: #465c78; background: #e5edf7; }
+.avatar.rose { color: #9c4a66; background: #f8e3ee; }
+.sender-line { display: flex; align-items: center; gap: 5px; }
+.sender, .subject, .preview-text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sender { flex: 1; font-size: 14px; line-height: 1.22; font-weight: 620; }
+.sender-line time { flex: none; color: var(--muted); font-size: 11px; }
+.subject { color: #2c3c55; font-size: 13px; line-height: 1.24; margin-top: 2px; }
+.preview-text { color: var(--muted); font-size: 11px; line-height: 1.25; margin-top: 2px; }
+.unread-dot { flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.message-row[data-unread] .sender, .message-row[data-unread] .subject { font-weight: 700; }
+
+.ad-card {
+  display: grid;
+  grid-template-columns: 47px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 10px;
+  min-height: 78px;
+  margin: 8px 12px;
+  padding: 8px 5px 8px 9px;
+  border: 1px solid #dce5f3;
+  border-radius: 13px;
+  background: #f2f5fb;
+}
+.ad-card.native { border-color: #bed6fc; background: #edf4ff; }
+.ad-creative {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #d6e5fe, #bdcff1);
+  color: #2c5490;
+}
+.native .ad-creative { color: #1d5eab; background: linear-gradient(145deg, #d6eaff, #b6d6ff); }
+.ad-creative .icon { width: 24px; height: 24px; }
+.ad-label { display: block; margin: 0 0 3px; font-size: 10px; font-weight: 700; color: var(--blue-dark); }
+.ad-title, .ad-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-title { font-size: 14px; line-height: 1.2; }
+.ad-caption { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.2; }
+.ad-dismiss {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  border-radius: 7px;
+  color: #506583;
+}
+.ad-dismiss .icon { width: 15px; height: 15px; }
+.ad-dismiss:hover { color: var(--blue-dark); background: #e1ebfd; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  flex: 0 0 50px;
+  gap: 3px;
+  border-top: 1px solid var(--line);
+  background: #fcfdff;
+  padding: 1px 9px 0;
+}
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 5px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #5a6c85;
+}
+.tabs button:hover, .tabs button[aria-current="page"] { color: var(--blue-dark); }
+.tabs button[aria-current="page"] .icon { stroke-width: 2.1; }
+.home-bar { display: grid; flex: 0 0 16px; align-items: end; justify-items: center; padding-bottom: 5px; background: #fcfdff; }
+.home-bar span { width: 33%; max-width: 130px; height: 4px; border-radius: 5px; background: #131d2d; }
+
+.empty-state { padding: 42px 18px; text-align: center; color: var(--muted); font-size: 14px; }
+.folder-list { margin: 0; padding: 7px 14px; list-style: none; }
+.folder-list li + li { border-top: 1px solid var(--line); }
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 7px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+.folder-row .icon { color: var(--blue-dark); }
+button.folder-row:hover { background: #f2f6fe; }
+.folder-row span:last-of-type { margin-left: auto; color: var(--muted); font-size: 12px; }
+.folder-row .folder-name { margin-left: 0; flex: 1; color: var(--ink); font-size: 14px; }
+.folder-row .icon:last-child { width: 15px; color: var(--muted); }
+.read-view { padding: 20px 17px; }
+.read-view h3 { margin: 0 0 15px; font-size: 21px; line-height: 1.22; overflow-wrap: anywhere; }
+.read-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 17px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.read-meta .avatar { flex: none; }
+.read-meta strong { display: block; color: var(--ink); margin-bottom: 3px; }
+.read-view p { line-height: 1.6; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.compose-view { padding: 16px; }
+.compose-view label { display: block; margin-bottom: 13px; font-size: 13px; font-weight: 650; color: #344967; }
+.compose-view input, .compose-view textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #d6dfed;
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--ink);
+  background: white;
+  font-size: 16px;
+}
+.compose-view textarea { min-height: 120px; resize: vertical; }
+.compose-view p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.mail-notice { margin: 8px 12px; padding: 9px 12px; background: #ebf4ff; border-radius: 8px; color: #235088; font-size: 13px; }
+
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: minmax(265px, 317px) minmax(0, 1fr); gap: 22px; padding: 22px; }
+  .stage { padding: 15px; }
+}
+
+@media (max-width: 700px) {
+  .workspace { display: block; max-width: 480px; padding: 12px 12px 16px; }
+  .lab { padding: 0; margin-bottom: 12px; }
+  .lab-header { margin: 0 1px 10px; gap: 9px; }
+  .brand-mark { flex-basis: 36px; height: 36px; border-radius: 10px; font-size: 25px; }
+  .brand-text h1 { font-size: 18px; }
+  .brand-text h1 span { vertical-align: 1px; font-size: 10px; padding: 2px 5px; }
+  .brand-text p { font-size: 11px; margin-top: 2px; }
+  .settings-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+    margin-left: auto;
+    min-height: 35px;
+    border-radius: 8px;
+    padding: 5px 7px;
+    background: #e9f0fd;
+    color: var(--blue-dark);
+    font-weight: 650;
+    font-size: 12px;
+  }
+  .settings-toggle .icon { width: 13px; height: 13px; }
+  .settings-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+  .lab-header:has(.settings-toggle[aria-expanded="false"]) + .controls .scenario-controls { display: none; }
+  .controls { padding: 4px; border-radius: 13px; }
+  .scenario-controls { padding: 0 10px 10px; }
+  .variants { padding: 3px; border-radius: 9px; }
+  .variants button { min-height: 34px; }
+  .scenario-controls > label { margin-top: 13px; }
+  .stage { padding: 0; border: 0; border-radius: 0; background: none; }
+  .message-row { min-height: 62px; padding-top: 5px; padding-bottom: 5px; }
+  .phone {
+    width: min(100%, 406px);
+    height: clamp(500px, calc(100dvh - 124px), 804px);
+    border-width: 4px;
+    border-radius: 36px;
+    box-shadow: 0 4px 22px #172d561b;
+  }
+}
+
+@media (max-width: 350px) {
+  .workspace { padding-right: 8px; padding-left: 8px; }
+  .brand-text p { max-width: 148px; }
+  .icon-button { min-width: 32px; flex-basis: 32px; }
+  .status-bar { padding-right: 15px; padding-left: 15px; }
+  .island { width: 76px; }
+}
+</style>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="lab" aria-label="Управление прототипом">
+      <header class="lab-header">
+        <div class="brand-mark" aria-hidden="true">@</div>
+        <div class="brand-text">
+          <h1>Почта Mail <span>iOS</span></h1>
+          <p>Прототип рекламных размещений</p>
+        </div>
+        <button id="settings-toggle" type="button" class="settings-toggle" aria-expanded="false" aria-controls="scenario-controls">
+          Сценарии <span data-icon="chevron-down"></span>
+        </button>
+      </header>
+
+      <section class="controls" aria-label="Сценарий и вариант">
+        <div class="variants" role="group" aria-label="Вариант размещения">
+          <button type="button" data-variant="before" aria-pressed="false">Сейчас</button>
+          <button type="button" data-variant="after" aria-pressed="true">Предлагаем</button>
+        </div>
+        <div class="scenario-controls" id="scenario-controls">
+          <label for="scenario">Сценарий</label>
+          <div class="select-wrap">
+            <select id="scenario">
+              <option value="all">Обе инициативы</option>
+              <option value="native">Новая карточка после 6-го письма</option>
+              <option value="move">Перенос блока после 3-го письма</option>
+            </select>
+            <span data-icon="chevron-down"></span>
+          </div>
+          <p id="scenario-description" class="description"></p>
+
+          <div class="placement-plan">
+            <h2>Рекламные места <span id="placement-count"></span></h2>
+            <div id="placements"></div>
+          </div>
+
+          <button id="demonstrate" class="primary-button" type="button">
+            <span data-icon="play"></span> Показать изменение
+          </button>
+          <button id="reset" class="reset-button" type="button">Сбросить демо</button>
+          <p id="demo-status" class="demo-status" role="status"></p>
+
+          <details class="measurement">
+            <summary>Что проверяем <span data-icon="chevron-down"></span></summary>
+            <div id="measurement"></div>
+          </details>
+          <p class="footnote">Вымышленные письма и объявления. <a href="" download="vk-advertising-ios.html">Скачать HTML</a></p>
+        </div>
+      </section>
+    </aside>
+
+    <main class="stage" aria-label="Макет приложения Почты Mail для iOS">
+      <div class="phone" id="phone">
+        <div class="status-bar" aria-hidden="true">
+          <time>9:41</time>
+          <span class="island"></span>
+          <span class="status-icons"><span data-icon="signal"></span><span data-icon="wifi"></span><span data-icon="battery"></span></span>
+        </div>
+        <header class="app-bar" id="app-bar"></header>
+        <div id="filter-info" class="filter-info" hidden>
+          <span>Только непрочитанные</span>
+          <button type="button" data-action="filter">Сбросить</button>
+        </div>
+        <div id="mail-scroll" class="mail-scroll" tabindex="0" role="region" aria-label="Список писем"></div>
+        <nav class="tabs" id="tabs" aria-label="Разделы приложения">
+          <button type="button" data-action="mail" aria-current="page"><span data-icon="mail"></span>Почта</button>
+          <button type="button" data-action="folders"><span data-icon="folder"></span>Папки</button>
+          <button type="button" data-action="services"><span data-icon="grid"></span>Сервисы</button>
+        </nav>
+        <div class="home-bar" aria-hidden="true"><span></span></div>
+      </div>
+    </main>
+  </div>
+  <script>
+'use strict';
+
+(() => {
+  const elements = {
+    settings: document.getElementById('settings-toggle'),
+    scenario: document.getElementById('scenario'),
+    description: document.getElementById('scenario-description'),
+    placements: document.getElementById('placements'),
+    placementCount: document.getElementById('placement-count'),
+    measurement: document.getElementById('measurement'),
+    status: document.getElementById('demo-status'),
+    bar: document.getElementById('app-bar'),
+    scroll: document.getElementById('mail-scroll'),
+    filterInfo: document.getElementById('filter-info'),
+    tabs: document.getElementById('tabs'),
+    phone: document.getElementById('phone')
+  };
+  const variants = document.querySelectorAll('[data-variant]');
+  const paths = {
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'chevron-right': '<path d="m9 6 6 6-6 6"/>',
+    'arrow-down': '<path d="M12 4v15m-5-5 5 5 5-5"/>',
+    back: '<path d="m15 4-8 8 8 8"/>',
+    play: '<path d="M8 5v14l11-7z"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    filter: '<path d="M3 7h6m4 0h8M3 17h11m4 0h3"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+    folder: '<path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    grid: '<rect x="4" y="4" width="6" height="6" rx="1.3"/><rect x="14" y="4" width="6" height="6" rx="1.3"/><rect x="4" y="14" width="6" height="6" rx="1.3"/><rect x="14" y="14" width="6" height="6" rx="1.3"/>',
+    compose: '<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="m10 14 1-4 7-7 3 3-7 7z"/>',
+    send: '<path d="m4 4 17 8-17 8 3-8Zm3 8h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    banner: '<rect x="3" y="5" width="18" height="7" rx="2"/><path d="M5 16h14M5 20h10"/>',
+    relocate: '<path d="M4 5h16M7 10v9m-3-3 3 3 3-3m3-4h7m-7 5h7"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    landscape: '<circle cx="16.5" cy="6.5" r="2"/><path d="m3 18 5.5-9 4.5 6 2-2.5 5 5.5z"/>',
+    book: '<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
+    cloud: '<path d="M7 19h11a4 4 0 0 0 0-8 6 6 0 0 0-11.5-1.5A4.8 4.8 0 0 0 7 19Z"/>',
+    signal: '<path d="M2 19h3v-4H2zm5 0h3v-8H7zm5 0h3V7h-3zm5 0h3V3h-3z" fill="currentColor" stroke="none"/>',
+    wifi: '<path d="M3 9a15 15 0 0 1 18 0M6 13a10 10 0 0 1 12 0m-9 3.5a5 5 0 0 1 6 0" stroke-width="2.1"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/>',
+    battery: '<rect x="1" y="7" width="19" height="10" rx="2.3" stroke-width="1"/><rect x="2.8" y="8.8" width="14.4" height="6.4" rx="1" fill="currentColor" stroke="none"/><path d="M22 10v4" stroke-width="1.3"/>'
+  };
+
+  const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  for (const placeholder of document.querySelectorAll('[data-icon]')) {
+    placeholder.innerHTML = icon(placeholder.dataset.icon);
+  }
+
+  const scenarios = {
+    all: {
+      before: 'В текущей сетке рекламный блок расположен над списком «Входящих».',
+      after: 'Верхний блок перемещается после 3-го письма. После 6-го появляется новая карточка.',
+      measurement: 'Общий вид показывает оба размещения. В отдельных сценариях можно проверить влияние каждого изменения на выручку и работу с письмами.'
+    },
+    native: {
+      before: 'Верхний блок остаётся над списком. После 6-го письма сразу идёт 7-е.',
+      after: 'Верхний блок сохраняется. Новая карточка после 6-го письма прокручивается вместе со списком.',
+      measurement: 'Сравниваем рекламную выручку на пользователя (Ad ARPU), видимые показы, время до первого открытия письма и удержание.'
+    },
+    move: {
+      before: 'Рекламный блок показывается сразу под заголовком, перед первым письмом.',
+      after: 'Тот же рекламный блок следует за первыми тремя письмами. В каждом варианте одно рекламное место.',
+      measurement: 'Сравниваем Ad ARPU, видимость блока, время до первого открытия письма и ошибочные нажатия.'
+    }
+  };
+
+  const creatives = {
+    banner: { icon: 'landscape', title: 'Выходные за городом', caption: 'Северный сад · Домики у озера' },
+    native: { icon: 'book', title: 'Истории для длинных вечеров', caption: 'Тихий час · Каталог аудиокниг' }
+  };
+  const folders = {
+    inbox: { name: 'Входящие', icon: 'mail' },
+    sent: { name: 'Отправленные', icon: 'send' },
+    promos: { name: 'Рассылки', icon: 'folder' },
+    receipts: { name: 'Чеки', icon: 'folder' }
+  };
+
+  const inbox = [
+    { id: 'm1', name: 'Анна Орлова', subject: 'Планы на выходные', preview: 'Привет! Отправляю маршрут нашей прогулки по городу.', time: '09:24', color: 'violet', unread: true },
+    { id: 'm2', name: 'Книжная полка', subject: 'Ваша книга готова к выдаче', preview: 'Загляните в библиотеку до воскресенья. Книга ждёт вас на стойке.', time: '08:51', color: 'peach', unread: true },
+    { id: 'm3', name: 'Команда проекта', subject: 'Материалы к встрече', preview: 'Собрали повестку и эскизы. Обсудим их на встрече в четверг.', time: '08:32', color: 'mint' },
+    { id: 'm4', name: 'Студия «Свет»', subject: 'Расписание занятий на декабрь', preview: 'Опубликовали программу мастерских. Можно выбрать удобный день.', time: 'Вчера', color: 'slate', unread: true, folder: 'promos' },
+    { id: 'm5', name: 'Мария Семёнова', subject: 'Фотографии с прогулки', preview: 'Собрала несколько кадров с набережной. Посмотри, когда будет время.', time: 'Вчера', color: 'rose' },
+    { id: 'm6', name: 'Городской клуб', subject: 'Подборка событий на неделю', preview: 'В программе есть выставка плакатов и открытая лекция.', time: 'Вчера', unread: true, folder: 'promos' },
+    { id: 'm7', name: 'Календарь', subject: 'Напоминание о встрече', preview: 'Встреча запланирована на завтра в 11:00.', time: '9 дек', color: 'peach' },
+    { id: 'm8', name: 'Кофейня «Зерно»', subject: 'Электронный чек', preview: 'Спасибо за заказ. Электронный чек сохранён в письме.', time: '9 дек', color: 'mint', folder: 'receipts' },
+    { id: 'm9', name: 'Дмитрий Левин', subject: 'Согласуем время?', preview: 'Подойдёт среда после обеда? Могу созвониться в 15:00.', time: '8 дек', color: 'slate' },
+    { id: 'm10', name: 'Мастерская «Маяк»', subject: 'Регистрация подтверждена', preview: 'Ждём вас в субботу. Возьмите с собой блокнот и карандаш.', time: '8 дек', color: 'violet', unread: true },
+    { id: 'm11', name: 'Киноклуб', subject: 'Программа декабрьских показов', preview: 'Собрали расписание на ближайшие две недели.', time: '7 дек', color: 'rose', folder: 'promos' },
+    { id: 'm12', name: 'Пункт выдачи', subject: 'Заказ можно забрать', preview: 'Посылка прибыла. Она будет ждать вас пять дней.', time: '7 дек', color: 'mint' },
+    { id: 'm13', name: 'Никита Беляев', subject: 'Заметки после обсуждения', preview: 'Подвёл итоги и записал вопросы для следующей встречи.', time: '6 дек', color: 'slate' },
+    { id: 'm14', name: 'Студия «Бумага»', subject: 'Чек за материалы', preview: 'Сохранили копию чека за набор бумаги и кисти.', time: '6 дек', color: 'peach', folder: 'receipts' }
+  ];
+
+  const query = new URLSearchParams(location.search);
+  const state = {
+    scenario: Object.hasOwn(scenarios, query.get('scenario')) ? query.get('scenario') : 'all',
+    variant: query.get('variant') === 'before' ? 'before' : 'after',
+    dismissed: new Set(),
+    read: new Set(),
+    sent: [],
+    scrollByFolder: new Map(),
+    view: 'list',
+    folder: 'inbox',
+    unreadOnly: false,
+    search: '',
+    searchOriginScroll: 0,
+    openMessage: null,
+    returnView: 'list',
+    returnScroll: 0,
+    sentNotice: false
+  };
+
+  function placements() {
+    const proposed = state.variant === 'after';
+    const move = proposed && state.scenario !== 'native';
+    const positions = [{
+      key: 'banner',
+      after: move ? 3 : 0,
+      note: move ? 'Перенесённый блок' : 'Верхний блок',
+      icon: move ? 'relocate' : 'banner'
+    }];
+    if (proposed && state.scenario !== 'move') {
+      positions.push({ key: 'native', after: 6, note: 'Новая нативная карточка', icon: 'plus' });
+    }
+    return positions;
+  }
+
+  function updateUrl() {
+    if (location.protocol === 'file:') return;
+    const url = new URL(location.href);
+    url.searchParams.set('scenario', state.scenario);
+    url.searchParams.set('variant', state.variant);
+    history.replaceState(null, '', url);
+  }
+
+  function renderControls() {
+    elements.scenario.value = state.scenario;
+    elements.description.textContent = scenarios[state.scenario][state.variant];
+    elements.measurement.innerHTML = `<p>${scenarios[state.scenario].measurement}</p>`;
+    for (const button of variants) {
+      button.setAttribute('aria-pressed', String(button.dataset.variant === state.variant));
+    }
+    const slots = placements();
+    elements.placementCount.textContent = slots.length;
+    elements.placements.innerHTML = slots.map(slot => `
+      <button class="placement" type="button" data-jump="${slot.key}">
+        <span class="placement-icon">${icon(slot.icon)}</span>
+        <span><b>${slot.after ? `После ${slot.after}-го письма` : 'Над списком'}</b><small>${slot.note}</small></span>
+        ${icon('arrow-down')}
+      </button>
+    `).join('');
+  }
+
+  function actionButton(action, glyph, label, pressed) {
+    return `<button class="icon-button" type="button" data-action="${action}" aria-label="${label}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${icon(glyph)}</button>`;
+  }
+
+  function mailFor(folder) {
+    if (folder === 'sent') return state.sent;
+    if (folder === 'inbox') return inbox;
+    return inbox.filter(message => message.folder === folder);
+  }
+
+  function isUnread(message) {
+    return message.unread && !state.read.has(message.id);
+  }
+
+  function avatar(message) {
+    return `<span class="avatar ${message.color || ''}" aria-hidden="true">${escape(message.name[0].toUpperCase())}</span>`;
+  }
+
+  function mailRow(message) {
+    const unread = isUnread(message);
+    return `<button type="button" class="message-row" data-message="${message.id}"${unread ? ' data-unread' : ''}>
+      ${avatar(message)}
+      <span>
+        <span class="sender-line">${unread ? '<span class="unread-dot" aria-label="Непрочитанное"></span>' : ''}<span class="sender">${escape(message.name)}</span><time>${escape(message.time)}</time></span>
+        <span class="subject">${escape(message.subject)}</span>
+        <span class="preview-text">${escape(message.preview)}</span>
+      </span>
+    </button>`;
+  }
+
+  function adCard(slot) {
+    const creative = creatives[slot.key];
+    return `<article class="ad-card ${slot.key}" data-slot="${slot.key}" data-after="${slot.after}" aria-label="Реклама. ${creative.title}">
+      <span class="ad-creative">${icon(creative.icon)}</span>
+      <div>
+        <span class="ad-label">Реклама</span>
+        <strong class="ad-title">${creative.title}</strong>
+        <span class="ad-caption">${creative.caption}</span>
+      </div>
+      <button type="button" class="ad-dismiss" data-dismiss="${slot.key}" aria-label="Закрыть рекламу. ${creative.title}">${icon('close')}</button>
+    </article>`;
+  }
+
+  function normalInbox() {
+    return state.view === 'list' && state.folder === 'inbox' && !state.unreadOnly;
+  }
+
+  function renderList() {
+    const all = mailFor(state.folder);
+    const messages = state.unreadOnly ? all.filter(isUnread) : all;
+    const ads = new Map();
+    if (normalInbox()) {
+      for (const slot of placements()) {
+        if (!state.dismissed.has(slot.key)) ads.set(slot.after, adCard(slot));
+      }
+    }
+    const notice = state.folder === 'sent' && state.sentNotice
+      ? '<p class="mail-notice" role="status">Демо-письмо сохранено в «Отправленных».</p>'
+      : '';
+    const mailRows = messages.map((message, index) => mailRow(message) + (ads.get(index + 1) || ''));
+    elements.scroll.innerHTML = notice + (ads.get(0) || '') + (mailRows.join('') ||
+      `<p class="empty-state">${state.unreadOnly ? 'Нет непрочитанных писем' : 'В этой папке пока нет писем'}</p>`);
+  }
+
+  function renderSearch() {
+    const search = state.search.trim().toLocaleLowerCase('ru');
+    const results = [...inbox, ...state.sent].filter(message =>
+      [message.name, message.subject, message.preview].some(field => field.toLocaleLowerCase('ru').includes(search))
+    );
+    elements.scroll.innerHTML = search
+      ? (results.map(mailRow).join('') || '<p class="empty-state">Письма не найдены</p>')
+      : '<p class="empty-state">Введите имя отправителя или тему письма</p>';
+  }
+
+  function renderPhone() {
+    const { view, folder } = state;
+    const tab = ['folders', 'services'].includes(view) ? view : 'mail';
+    for (const button of elements.tabs.querySelectorAll('button')) {
+      if (button.dataset.action === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    elements.tabs.hidden = view === 'compose';
+    elements.filterInfo.hidden = view !== 'list' || !state.unreadOnly;
+
+    switch (view) {
+      case 'list':
+        elements.bar.innerHTML = actionButton('folders', 'menu', 'Открыть папки') +
+          `<h2>${folders[folder].name}</h2>` +
+          (folder === 'inbox' ? actionButton('filter', 'filter', 'Только непрочитанные', state.unreadOnly) : '') +
+          actionButton('search', 'search', 'Поиск по письмам') +
+          actionButton('compose', 'compose', 'Написать письмо');
+        elements.scroll.setAttribute('aria-label', 'Список писем');
+        renderList();
+        break;
+      case 'search':
+        elements.bar.innerHTML = actionButton('back', 'back', 'Назад к списку писем') +
+          `<label class="search-box">${icon('search')}<input type="search" id="mail-search" aria-label="Поиск по письмам" placeholder="Поиск по письмам" value="${escape(state.search)}"></label>`;
+        elements.scroll.setAttribute('aria-label', 'Результаты поиска');
+        renderSearch();
+        break;
+      case 'read': {
+        const message = state.openMessage;
+        elements.bar.innerHTML = actionButton('back', 'back', 'Назад к списку писем') + '<h2>Письмо</h2>';
+        elements.scroll.setAttribute('aria-label', 'Содержимое письма');
+        elements.scroll.innerHTML = `<article class="read-view">
+          <h3>${escape(message.subject)}</h3>
+          <div class="read-meta">${avatar(message)}<span><strong>${escape(message.name)}</strong>${escape(message.time)}</span></div>
+          <p>${escape(message.body || message.preview)}</p>
+        </article>`;
+        break;
+      }
+      case 'folders':
+        elements.bar.innerHTML = '<h2>Папки</h2>';
+        elements.scroll.setAttribute('aria-label', 'Папки почты');
+        elements.scroll.innerHTML = `<ul class="folder-list">${Object.entries(folders).map(([key, details]) => `
+          <li><button type="button" class="folder-row" data-folder="${key}">
+            ${icon(details.icon)}<span class="folder-name">${details.name}</span>
+            <span>${mailFor(key).length}</span>${icon('chevron-right')}
+          </button></li>`).join('')}</ul>`;
+        break;
+      case 'services':
+        elements.bar.innerHTML = '<h2>Сервисы</h2>';
+        elements.scroll.setAttribute('aria-label', 'Сервисы почты');
+        elements.scroll.innerHTML = `<ul class="folder-list">
+          <li class="folder-row">${icon('cloud')}<span class="folder-name">Облако</span><span>Файлы</span></li>
+          <li class="folder-row">${icon('calendar')}<span class="folder-name">Календарь</span><span>События</span></li>
+        </ul>`;
+        break;
+      case 'compose':
+        elements.bar.innerHTML = actionButton('back', 'back', 'Закрыть редактор') + '<h2>Новое письмо</h2>';
+        elements.scroll.setAttribute('aria-label', 'Редактор письма');
+        elements.scroll.innerHTML = `<form class="compose-view" id="compose-form">
+          <label>Кому<input type="email" name="recipient" placeholder="name@example.com" autocomplete="off" required></label>
+          <label>Тема<input type="text" name="subject"></label>
+          <label>Сообщение<textarea name="body" rows="5"></textarea></label>
+          <button type="submit" class="primary-button">${icon('send')} Отправить демо-письмо</button>
+          <p>Письмо сохранится в этом макете.</p>
+        </form>`;
+        break;
+    }
+    elements.scroll.scrollTop = 0;
+  }
+
+  function rememberListPosition() {
+    if (state.view === 'list' && !state.unreadOnly) {
+      state.scrollByFolder.set(state.folder, elements.scroll.scrollTop);
+    }
+  }
+
+  function openFolder(folder) {
+    rememberListPosition();
+    state.view = 'list';
+    state.folder = folder;
+    state.unreadOnly = false;
+    renderPhone();
+    elements.scroll.scrollTop = state.scrollByFolder.get(folder) || 0;
+  }
+
+  function captureAnchor() {
+    if (!normalInbox() || !elements.scroll.scrollTop) return null;
+    const top = elements.scroll.getBoundingClientRect().top;
+    const row = [...elements.scroll.querySelectorAll('[data-message]')]
+      .find(button => button.getBoundingClientRect().bottom > top);
+    return row ? { message: row.dataset.message, offset: row.getBoundingClientRect().top - top } : null;
+  }
+
+  function placeMessage(id, offset = 0) {
+    const row = elements.scroll.querySelector(`[data-message="${id}"]`);
+    if (!row) return;
+    const top = elements.scroll.getBoundingClientRect().top;
+    elements.scroll.scrollTop += row.getBoundingClientRect().top - top - offset;
+  }
+
+  function focusAppControl(selector) {
+    const control = elements.bar.querySelector(selector);
+    (control || elements.scroll).focus({ preventScroll: true });
+  }
+
+  function setSettings(expanded) {
+    elements.settings.setAttribute('aria-expanded', String(expanded));
+  }
+
+  function openDemoInbox(anchor = null) {
+    state.view = 'list';
+    state.folder = 'inbox';
+    state.unreadOnly = false;
+    state.scrollByFolder.delete('inbox');
+    renderPhone();
+    if (anchor) placeMessage(anchor.message, anchor.offset);
+    else if (state.scenario === 'native') placeMessage('m4');
+  }
+
+  function setComparison(scenario, variant, anchor = null) {
+    state.scenario = scenario;
+    state.variant = variant;
+    state.dismissed.clear();
+    elements.status.textContent = '';
+    renderControls();
+    openDemoInbox(anchor);
+    updateUrl();
+  }
+
+  function openSecondary(view) {
+    rememberListPosition();
+    state.returnView = state.view;
+    state.returnScroll = elements.scroll.scrollTop;
+    state.view = view;
+    renderPhone();
+  }
+
+  function closeSecondary() {
+    const { returnView, returnScroll, view } = state;
+    state.view = view === 'search' ? 'list' : returnView;
+    renderPhone();
+    elements.scroll.scrollTop = view === 'search' ? state.searchOriginScroll : returnScroll;
+    if (view === 'read') {
+      const row = elements.scroll.querySelector(`[data-message="${state.openMessage.id}"]`);
+      (row || elements.scroll).focus({ preventScroll: true });
+      state.openMessage = null;
+    } else {
+      focusAppControl(view === 'compose' ? '[data-action="compose"]' : '[data-action="search"]');
+    }
+  }
+
+  elements.settings.addEventListener('click', () => {
+    setSettings(elements.settings.getAttribute('aria-expanded') === 'false');
+  });
+  elements.scenario.addEventListener('change', event => {
+    setComparison(event.target.value, state.variant);
+    setSettings(false);
+  });
+  for (const button of variants) {
+    button.addEventListener('click', () => {
+      const variant = button.dataset.variant;
+      if (variant !== state.variant) setComparison(state.scenario, variant, captureAnchor());
+    });
+  }
+  document.getElementById('demonstrate').addEventListener('click', () => {
+    setComparison(state.scenario, 'after');
+    setSettings(false);
+    elements.status.textContent = state.scenario === 'native'
+      ? 'Показан участок списка с 4-го письма.'
+      : 'Показано начало списка «Входящих».';
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    state.read.clear();
+    state.sent = [];
+    state.search = '';
+    state.sentNotice = false;
+    state.scrollByFolder.clear();
+    setComparison(state.scenario, state.variant);
+    setSettings(false);
+    elements.status.textContent = 'Письма и рекламные места восстановлены.';
+  });
+  elements.placements.addEventListener('click', event => {
+    const button = event.target.closest('[data-jump]');
+    if (!button) return;
+    const slot = placements().find(candidate => candidate.key === button.dataset.jump);
+    state.dismissed.delete(slot.key);
+    openDemoInbox();
+    if (slot.after === 6) placeMessage('m4');
+    else elements.scroll.scrollTop = 0;
+    setSettings(false);
+  });
+
+  elements.phone.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.dismiss) {
+      state.dismissed.add(button.dataset.dismiss);
+      const card = button.closest('[data-slot]');
+      const next = card.nextElementSibling || card.previousElementSibling || elements.scroll;
+      card.remove();
+      next.focus({ preventScroll: true });
+      return;
+    }
+    if (button.dataset.message) {
+      state.openMessage = [...inbox, ...state.sent].find(message => message.id === button.dataset.message);
+      state.read.add(state.openMessage.id);
+      openSecondary('read');
+      focusAppControl('[data-action="back"]');
+      return;
+    }
+    if (button.dataset.folder) {
+      openFolder(button.dataset.folder);
+      return;
+    }
+
+    switch (button.dataset.action) {
+      case 'mail':
+        openFolder('inbox');
+        break;
+      case 'folders':
+      case 'services':
+        rememberListPosition();
+        state.view = button.dataset.action;
+        renderPhone();
+        break;
+      case 'filter':
+        rememberListPosition();
+        state.unreadOnly = !state.unreadOnly;
+        renderPhone();
+        if (!state.unreadOnly) elements.scroll.scrollTop = state.scrollByFolder.get(state.folder) || 0;
+        focusAppControl('[data-action="filter"]');
+        break;
+      case 'search':
+        state.search = '';
+        state.searchOriginScroll = elements.scroll.scrollTop;
+        openSecondary('search');
+        focusAppControl('#mail-search');
+        break;
+      case 'compose':
+        openSecondary('compose');
+        focusAppControl('[data-action="back"]');
+        break;
+      case 'back':
+        closeSecondary();
+        break;
+    }
+  });
+
+  elements.bar.addEventListener('input', event => {
+    if (event.target.id !== 'mail-search') return;
+    state.search = event.target.value;
+    renderSearch();
+    elements.scroll.scrollTop = 0;
+  });
+
+  elements.scroll.addEventListener('submit', event => {
+    if (event.target.id !== 'compose-form') return;
+    event.preventDefault();
+    const fields = new FormData(event.target);
+    state.sent.unshift({
+      id: `sent${state.sent.length + 1}`,
+      name: fields.get('recipient').trim(),
+      subject: fields.get('subject').trim() || 'Без темы',
+      preview: fields.get('body').trim() || 'Демо-письмо',
+      body: fields.get('body').trim(),
+      time: 'Сейчас',
+      color: 'mint'
+    });
+    state.sentNotice = true;
+    state.scrollByFolder.delete('sent');
+    openFolder('sent');
+    elements.scroll.focus({ preventScroll: true });
+  });
+
+  elements.phone.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && ['search', 'read', 'compose'].includes(state.view)) closeSecondary();
+  });
+
+  renderControls();
+  openDemoInbox();
+})();
+</script>
+</body>
+</html>
+
