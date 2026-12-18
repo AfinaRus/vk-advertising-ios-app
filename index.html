@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="Интерактивный прототип адаптивной высоты верхней рекламной карточки во Входящих приложения Почты Mail для iOS.">
+  <meta name="description" content="Интерактивный прототип адаптивной высоты рекламной карточки после третьего письма во Входящих приложения Почты Mail для iOS.">
   <title>Почта Mail · iOS · Рекламный прототип</title>
   <style>
 :root {
@@ -250,7 +250,7 @@ a { color: var(--blue-dark); }
   place-items: center;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  padding: 22px;
+  padding: 0 22px;
   border: 1px solid #dfe7f6;
   border-radius: 28px;
   background: radial-gradient(ellipse at 42% 23%, #fbfdff 2%, #edf3fd 48%, #e1eaf9 100%);
@@ -259,9 +259,8 @@ a { color: var(--blue-dark); }
   display: flex;
   flex-direction: column;
   position: relative;
-  width: min(390px, 100%, max(300px, calc((100dvh - 106px) * 390 / 844)));
-  aspect-ratio: 390 / 844;
-  min-height: 0;
+  width: min(390px, 100%);
+  height: clamp(570px, calc(100dvh - 60px), 844px);
   min-width: 0;
   border: 6px solid #152238;
   border-radius: 46px;
@@ -523,7 +522,7 @@ button.folder-row:hover { background: #f2f6fe; }
 
 @media (max-width: 850px) {
   .workspace { grid-template-columns: minmax(265px, 317px) minmax(0, 1fr); gap: 22px; padding: 22px; }
-  .stage { padding: 15px; }
+  .stage { padding: 0 10px; }
 }
 
 @media (max-width: 700px) {
@@ -560,7 +559,7 @@ button.folder-row:hover { background: #f2f6fe; }
   .stage { padding: 0; border: 0; border-radius: 0; background: none; }
   .message-row { min-height: 62px; padding-top: 5px; padding-bottom: 5px; }
   .phone {
-    width: min(100%, 390px);
+    height: clamp(420px, calc(100dvh - 132px), 844px);
     border-width: 4px;
     border-radius: 36px;
     box-shadow: 0 4px 22px #172d561b;
@@ -709,11 +708,11 @@ button.folder-row:hover { background: #f2f6fe; }
     placeholder.innerHTML = icon(placeholder.dataset.icon);
   }
 
-  const control = 'Вариант A. Рекламная карточка над первым письмом занимает одну строку списка.';
+  const control = 'Вариант A. Рекламная карточка после третьего письма занимает одну строку списка.';
   const scenarios = {
-    all: { before: control, after: 'Вариант B. Карточка над первым письмом занимает высоту двух писем. В демо крупный формат доступен один раз за сессию.' },
+    all: { before: control, after: 'Вариант B. Карточка после третьего письма занимает высоту двух писем. В демо крупный формат доступен один раз за сессию.' },
     basic: { before: control, after: 'Без подходящего изображения карточка занимает высоту одного письма.' },
-    limit: { before: control, after: 'Лимит крупного формата исчерпан. Верхняя карточка занимает высоту одного письма.' }
+    limit: { before: control, after: 'Лимит крупного формата исчерпан. Карточка после третьего письма занимает высоту одного письма.' }
   };
   const creatives = {
     banner: { icon: 'landscape', title: 'Выходные за городом', caption: 'Северный сад · Домики у озера' }
@@ -763,7 +762,7 @@ button.folder-row:hover { background: #f2f6fe; }
 
   function placements() {
     const expanded = state.variant === 'after' && state.scenario === 'all';
-    return [{ key: 'banner', after: 0, expanded, icon: 'banner',
+    return [{ key: 'banner', after: 3, expanded, icon: 'banner',
       note: expanded ? 'Высота двух писем' : 'Высота одного письма' }];
   }
 
@@ -1045,6 +1044,7 @@ button.folder-row:hover { background: #f2f6fe; }
   }
   document.getElementById('demonstrate').addEventListener('click', () => {
     setComparison(state.scenario, 'after');
+    elements.scroll.querySelector('[data-slot]')?.scrollIntoView({ block: 'nearest' });
     setSettings(false);
     elements.status.textContent = placements()[0].note;
   });
@@ -1064,7 +1064,7 @@ button.folder-row:hover { background: #f2f6fe; }
     const slot = placements().find(candidate => candidate.key === button.dataset.jump);
     state.dismissed.delete(slot.key);
     openDemoInbox();
-    elements.scroll.scrollTop = 0;
+    elements.scroll.querySelector('[data-slot]')?.scrollIntoView({ block: 'nearest' });
     setSettings(false);
   });
 
