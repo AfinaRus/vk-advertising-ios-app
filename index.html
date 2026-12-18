@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f7fb">
-  <meta name="description" content="Интерактивный прототип двух рекламных размещений во Входящих приложения Почты Mail для iOS.">
+  <meta name="description" content="Интерактивный прототип адаптивной высоты верхней рекламной карточки во Входящих приложения Почты Mail для iOS.">
   <title>Почта Mail · iOS · Рекламный прототип</title>
   <style>
 :root {
@@ -248,6 +248,7 @@ a { color: var(--blue-dark); }
 .stage {
   display: grid;
   place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   padding: 22px;
   border: 1px solid #dfe7f6;
@@ -258,8 +259,9 @@ a { color: var(--blue-dark); }
   display: flex;
   flex-direction: column;
   position: relative;
-  width: min(406px, 100%);
-  height: clamp(600px, calc(100dvh - 106px), 804px);
+  width: min(390px, 100%, max(300px, calc((100dvh - 106px) * 390 / 844)));
+  aspect-ratio: 390 / 844;
+  min-height: 0;
   min-width: 0;
   border: 6px solid #152238;
   border-radius: 46px;
@@ -360,7 +362,7 @@ a { color: var(--blue-dark); }
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 66px;
+  height: var(--row-height);
   padding: 7px 14px;
   text-align: left;
   background: white;
@@ -401,19 +403,29 @@ a { color: var(--blue-dark); }
 .unread-dot { flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--blue); }
 .message-row[data-unread] .sender, .message-row[data-unread] .subject { font-weight: 700; }
 
+.mail-scroll { --row-height: 66px; }
 .ad-card {
   display: grid;
   grid-template-columns: 47px minmax(0, 1fr) 30px;
   align-items: center;
-  gap: 10px;
-  min-height: 78px;
-  margin: 8px 12px;
-  padding: 8px 5px 8px 9px;
-  border: 1px solid #dce5f3;
+  gap: 9px;
+  height: var(--row-height);
+  margin: 0 10px;
+  padding: 4px 4px 4px 8px;
+  border: 1px solid #bed6fc;
   border-radius: 13px;
-  background: #f2f5fb;
+  background: #edf4ff;
 }
-.ad-card.native { border-color: #bed6fc; background: #edf4ff; }
+.ad-card.expanded {
+  height: calc(2 * var(--row-height));
+  grid-template-columns: 29% minmax(0, 1fr) 30px;
+}
+.expanded .ad-dismiss { align-self: start; }
+.expanded .ad-title, .expanded .ad-caption { white-space: normal; }
+.lake-art { width: 100%; height: 110px; border-radius: 9px; }
+.offer-link { margin-top: 6px; background: var(--blue-dark); color: white; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+#offer-dialog { max-width: min(320px, 88vw); border: none; border-radius: 20px; color: var(--ink); padding: 22px; }
+#offer-dialog::backdrop { background: #14213c66; }
 .ad-creative {
   display: grid;
   place-items: center;
@@ -423,7 +435,7 @@ a { color: var(--blue-dark); }
   background: linear-gradient(145deg, #d6e5fe, #bdcff1);
   color: #2c5490;
 }
-.native .ad-creative { color: #1d5eab; background: linear-gradient(145deg, #d6eaff, #b6d6ff); }
+
 .ad-creative .icon { width: 24px; height: 24px; }
 .ad-label { display: block; margin: 0 0 3px; font-size: 10px; font-weight: 700; color: var(--blue-dark); }
 .ad-title, .ad-caption { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -548,8 +560,7 @@ button.folder-row:hover { background: #f2f6fe; }
   .stage { padding: 0; border: 0; border-radius: 0; background: none; }
   .message-row { min-height: 62px; padding-top: 5px; padding-bottom: 5px; }
   .phone {
-    width: min(100%, 406px);
-    height: clamp(500px, calc(100dvh - 124px), 804px);
+    width: min(100%, 390px);
     border-width: 4px;
     border-radius: 36px;
     box-shadow: 0 4px 22px #172d561b;
@@ -581,16 +592,16 @@ button.folder-row:hover { background: #f2f6fe; }
 
       <section class="controls" aria-label="Сценарий и вариант">
         <div class="variants" role="group" aria-label="Вариант размещения">
-          <button type="button" data-variant="before" aria-pressed="false">Сейчас</button>
-          <button type="button" data-variant="after" aria-pressed="true">Предлагаем</button>
+          <button type="button" data-variant="before" aria-pressed="false">A · 1 письмо</button>
+          <button type="button" data-variant="after" aria-pressed="true">B · Адаптивная</button>
         </div>
         <div class="scenario-controls" id="scenario-controls">
           <label for="scenario">Сценарий</label>
           <div class="select-wrap">
             <select id="scenario">
-              <option value="all">Обе инициативы</option>
-              <option value="native">Новая карточка после 6-го письма</option>
-              <option value="move">Перенос блока после 3-го письма</option>
+              <option value="all">Подходящий креатив</option>
+              <option value="basic">Креатив без изображения</option>
+              <option value="limit">Лимит показов исчерпан</option>
             </select>
             <span data-icon="chevron-down"></span>
           </div>
@@ -638,6 +649,11 @@ button.folder-row:hover { background: #f2f6fe; }
       </div>
     </main>
   </div>
+  <dialog id="offer-dialog">
+    <strong>Северный сад</strong>
+    <p>Домики у озера на выходные. В стоимость входят завтрак и прокат лодки.</p>
+    <form method="dialog"><button class="offer-link">Вернуться к письмам</button></form>
+  </dialog>
   <script>
 'use strict';
 
@@ -693,27 +709,14 @@ button.folder-row:hover { background: #f2f6fe; }
     placeholder.innerHTML = icon(placeholder.dataset.icon);
   }
 
+  const control = 'Вариант A. Рекламная карточка над первым письмом занимает одну строку списка.';
   const scenarios = {
-    all: {
-      before: 'В текущей сетке рекламный блок расположен над списком «Входящих».',
-      after: 'Верхний блок перемещается после 3-го письма. После 6-го появляется новая карточка.',
-      measurement: 'Общий вид показывает оба размещения. В отдельных сценариях можно проверить влияние каждого изменения на выручку и работу с письмами.'
-    },
-    native: {
-      before: 'Верхний блок остаётся над списком. После 6-го письма сразу идёт 7-е.',
-      after: 'Верхний блок сохраняется. Новая карточка после 6-го письма прокручивается вместе со списком.',
-      measurement: 'Сравниваем рекламную выручку на пользователя (Ad ARPU), видимые показы, время до первого открытия письма и удержание.'
-    },
-    move: {
-      before: 'Рекламный блок показывается сразу под заголовком, перед первым письмом.',
-      after: 'Тот же рекламный блок следует за первыми тремя письмами. В каждом варианте одно рекламное место.',
-      measurement: 'Сравниваем Ad ARPU, видимость блока, время до первого открытия письма и ошибочные нажатия.'
-    }
+    all: { before: control, after: 'Вариант B. Карточка над первым письмом занимает высоту двух писем. В демо крупный формат доступен один раз за сессию.' },
+    basic: { before: control, after: 'Без подходящего изображения карточка занимает высоту одного письма.' },
+    limit: { before: control, after: 'Лимит крупного формата исчерпан. Верхняя карточка занимает высоту одного письма.' }
   };
-
   const creatives = {
-    banner: { icon: 'landscape', title: 'Выходные за городом', caption: 'Северный сад · Домики у озера' },
-    native: { icon: 'book', title: 'Истории для длинных вечеров', caption: 'Тихий час · Каталог аудиокниг' }
+    banner: { icon: 'landscape', title: 'Выходные за городом', caption: 'Северный сад · Домики у озера' }
   };
   const folders = {
     inbox: { name: 'Входящие', icon: 'mail' },
@@ -759,18 +762,9 @@ button.folder-row:hover { background: #f2f6fe; }
   };
 
   function placements() {
-    const proposed = state.variant === 'after';
-    const move = proposed && state.scenario !== 'native';
-    const positions = [{
-      key: 'banner',
-      after: move ? 3 : 0,
-      note: move ? 'Перенесённый блок' : 'Верхний блок',
-      icon: move ? 'relocate' : 'banner'
-    }];
-    if (proposed && state.scenario !== 'move') {
-      positions.push({ key: 'native', after: 6, note: 'Новая нативная карточка', icon: 'plus' });
-    }
-    return positions;
+    const expanded = state.variant === 'after' && state.scenario === 'all';
+    return [{ key: 'banner', after: 0, expanded, icon: 'banner',
+      note: expanded ? 'Высота двух писем' : 'Высота одного письма' }];
   }
 
   function updateUrl() {
@@ -784,7 +778,7 @@ button.folder-row:hover { background: #f2f6fe; }
   function renderControls() {
     elements.scenario.value = state.scenario;
     elements.description.textContent = scenarios[state.scenario][state.variant];
-    elements.measurement.innerHTML = `<p>${scenarios[state.scenario].measurement}</p>`;
+    elements.measurement.textContent = 'Сравниваем Ad ARPU всех слотов, eCPM, CTR и качество кликов. Следим за временем до открытия письма и удержанием на 7-й день.';
     for (const button of variants) {
       button.setAttribute('aria-pressed', String(button.dataset.variant === state.variant));
     }
@@ -831,12 +825,20 @@ button.folder-row:hover { background: #f2f6fe; }
 
   function adCard(slot) {
     const creative = creatives[slot.key];
-    return `<article class="ad-card ${slot.key}" data-slot="${slot.key}" data-after="${slot.after}" aria-label="Реклама. ${creative.title}">
-      <span class="ad-creative">${icon(creative.icon)}</span>
+    return `<article class="ad-card ${slot.key} ${slot.expanded ? "expanded" : ""}" data-slot="${slot.key}" data-after="${slot.after}" aria-label="Реклама. ${creative.title}">
+      ${slot.expanded ? `<svg class="lake-art" viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="100" height="120" fill="#b9ddf7"/><circle cx="69" cy="27" r="15" fill="#fff3bf"/>
+        <path fill="#84b4c0" d="M0 49 23 25 61 61 86 39 100 52V90H0Z"/>
+        <path fill="#296b63" d="M0 68 14 29 28 70 40 48 59 75 84 35 100 64V90H0Z"/>
+        <path fill="#df9760" d="M29 62 49 44 72 62V84H29Z"/><path stroke="#633f40" stroke-width="6" fill="none" d="M23 66 49 42 77 66"/>
+        <path fill="#fff2bb" d="M38 64h12v12H38zm19 0h8v20h-8z"/>
+        <path fill="#6baecb" d="M0 83H100V120H0Z"/><path stroke="#c1e6f4" stroke-width="3" d="M10 92h38m7 8h32m-65 9h43"/>
+      </svg>` : `<span class="ad-creative">${icon(creative.icon)}</span>`}
       <div>
         <span class="ad-label">Реклама</span>
         <strong class="ad-title">${creative.title}</strong>
         <span class="ad-caption">${creative.caption}</span>
+        ${slot.expanded ? '<button type="button" class="offer-link" data-offer>Подробнее</button>' : ''}
       </div>
       <button type="button" class="ad-dismiss" data-dismiss="${slot.key}" aria-label="Закрыть рекламу. ${creative.title}">${icon('close')}</button>
     </article>`;
@@ -949,6 +951,11 @@ button.folder-row:hover { background: #f2f6fe; }
   }
 
   function openFolder(folder) {
+    if (folder === 'inbox' && !normalInbox() && placements()[0].expanded) {
+      state.scenario = 'limit';
+      renderControls();
+      updateUrl();
+    }
     rememberListPosition();
     state.view = 'list';
     state.folder = folder;
@@ -988,7 +995,7 @@ button.folder-row:hover { background: #f2f6fe; }
     state.scrollByFolder.delete('inbox');
     renderPhone();
     if (anchor) placeMessage(anchor.message, anchor.offset);
-    else if (state.scenario === 'native') placeMessage('m4');
+    else elements.scroll.scrollTop = 0;
   }
 
   function setComparison(scenario, variant, anchor = null) {
@@ -1039,9 +1046,7 @@ button.folder-row:hover { background: #f2f6fe; }
   document.getElementById('demonstrate').addEventListener('click', () => {
     setComparison(state.scenario, 'after');
     setSettings(false);
-    elements.status.textContent = state.scenario === 'native'
-      ? 'Показан участок списка с 4-го письма.'
-      : 'Показано начало списка «Входящих».';
+    elements.status.textContent = placements()[0].note;
   });
   document.getElementById('reset').addEventListener('click', () => {
     state.read.clear();
@@ -1049,7 +1054,7 @@ button.folder-row:hover { background: #f2f6fe; }
     state.search = '';
     state.sentNotice = false;
     state.scrollByFolder.clear();
-    setComparison(state.scenario, state.variant);
+    setComparison('all', state.variant);
     setSettings(false);
     elements.status.textContent = 'Письма и рекламные места восстановлены.';
   });
@@ -1059,14 +1064,17 @@ button.folder-row:hover { background: #f2f6fe; }
     const slot = placements().find(candidate => candidate.key === button.dataset.jump);
     state.dismissed.delete(slot.key);
     openDemoInbox();
-    if (slot.after === 6) placeMessage('m4');
-    else elements.scroll.scrollTop = 0;
+    elements.scroll.scrollTop = 0;
     setSettings(false);
   });
 
   elements.phone.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.hasAttribute('data-offer')) {
+      document.getElementById('offer-dialog').showModal();
+      return;
+    }
     if (button.dataset.dismiss) {
       state.dismissed.add(button.dataset.dismiss);
       const card = button.closest('[data-slot]');
